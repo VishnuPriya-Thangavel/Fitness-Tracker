@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Intensity Fitness Tracker</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'accent': '#FF0066', // Vibrant Pink/Fuchsia
+                        'dark-bg': '#111111',
+                        'card-bg': '#1A1A1A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        /* Global Styles - High Contrast Theme (Cult.fit inspired) */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: black;
+            color: white; 
+            scroll-behavior: smooth;
+        }
+
+        /* Accent Color Definition */
+        :root {
+            --accent-color: #FF0066; 
+            --dark-bg: #111111;
+            --card-bg: #1A1A1A;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background-color: var(--accent-color); border-radius: 10px; }
+
+        /* Section Title Underline - Custom Accent */
+        .section-title {
+            position: relative;
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent-color);
+            border-radius: 9999px;
+        }
+
+        /* Card Styling */
+        .bmi-card, .suggestions-card, .contact-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 0.75rem; 
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
+            height: 100%;
+            transition: all 0.3s ease;
+            border: 1px solid #333333;
+        }
+        .bmi-card:hover { border-color: var(--accent-color); }
+
+        /* Input Fields */
+        .input-field {
+            width: 100%;
+            padding: 0.75rem; 
+            border: 1px solid #444444; 
+            background-color: #222222;
+            color: white;
+            border-radius: 0.5rem; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(255, 0, 102, 0.5);
+        }
+
+        /* Calculate Button */
+        .calculate-btn, .submit-btn {
+            width: 100%;
+            background-color: white; 
+            color: black; 
+            font-weight: 900;
+            padding: 0.75rem; 
+            border-radius: 0.5rem; 
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); 
+            cursor: pointer;
+            border: 2px solid white; 
+            text-transform: uppercase;
+        }
+        .calculate-btn:hover, .submit-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+        
+        /* Custom Styles for Suggestion Cards */
+        .suggestion-advice {
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 5px solid var(--accent-color); 
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            background-color: #0d0d0d;
+        }
+
+        .video-link-card {
+            border-radius: 0.5rem;
+            padding: 1rem;
+            background-color: #222222;
+            transition: all 0.3s ease;
+            border: 2px solid #222222;
+            box-shadow: 0 4px 8px rgba(255, 0, 102, 0.1);
+        }
+        .video-link-card:hover {
+            border-color: var(--accent-color);
+            background-color: #2e2e2e;
+        }
+
+        .diet-plan-card {
+            background-color: #0d0d0d;
+            border: 1px solid #333333;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+        }
+        .diet-plan-card ul {
+            list-style-type: none; 
+            padding-left: 0;
+        }
+        .diet-plan-card li {
+            position: relative;
+            padding-left: 1.5rem; 
+            margin-bottom: 0.5rem;
+        }
+        .diet-plan-card li::before {
+            content: '→'; 
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-dark-bg border-b border-gray-800 sticky top-0 z-10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-black text-accent uppercase tracking-widest">
+                FITNESS <span class="text-white">FORCE</span>
+            </h1>
+            <nav class="hidden md:flex space-x-6">
+                <!-- Corrected Navigation Links -->
+                <a href="#calculator" class="text-white hover:text-accent font-semibold transition">CALCULATOR</a>
+                <a href="#action-plan" class="text-white hover:text-accent font-semibold transition">WORKOUT & DIET</a>
+                <a href="#contact-us" class="text-white hover:text-accent font-semibold transition">CONTACT</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <h2 class="text-5xl font-extrabold text-center mb-12 text-white leading-tight">
+            BMI & <span class="text-accent">PROGRESS</span> TRACKER
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- 1. BMI Calculator Input -->
+            <section id="calculator" class="lg:col-span-1">
+                <div class="bmi-card">
+                    <h3 class="section-title text-2xl text-white">INPUTS</h3>
+                    
+                    <form onsubmit="event.preventDefault(); calculateBMI();" class="space-y-6">
+                        <!-- Weight Input (English Only) -->
+                        <div>
+                            <label for="weight" class="block text-sm font-medium text-gray-400 mb-2">Weight in Kilograms (KG)</label>
+                            <input type="number" id="weight" step="0.1" placeholder="e.g., 75.5" required class="input-field">
+                        </div>
+                        
+                        <!-- Height Input (English Only) -->
+                        <div>
+                            <label for="height" class="block text-sm font-medium text-gray-400 mb-2">Height in Centimeters (CM)</label>
+                            <input type="number" id="height" step="1" placeholder="e.g., 170" required class="input-field">
+                        </div>
+                        
+                        <!-- Error Message Area -->
+                        <div id="error-message" class="hidden p-3 bg-red-900 border border-red-500 text-red-300 rounded-md font-medium text-center transition duration-300">
+                            <!-- Error message will appear here -->
+                        </div>
+
+                        <!-- Calculate Button (English Only) -->
+                        <button type="submit" id="calculate-btn" class="calculate-btn">
+                            <i data-lucide="zap" class="w-5 h-5 inline mr-2 align-text-bottom"></i> 
+                            CALCULATE BMI
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 2. BMI Results Display -->
+            <section id="results" class="lg:col-span-2">
+                <div class="bmi-card">
+                    <h3 class="section-title text-2xl text-white">RESULTS</h3>
+
+                    <div id="bmi-result" class="hidden text-center transition-all duration-500 ease-in-out">
+                        <p class="text-gray-400 text-lg uppercase font-semibold mb-4">Your BMI Score:</p>
+                        
+                        <div class="mb-6 p-4 rounded-xl border-4 border-white bg-accent bg-opacity-10">
+                            <span id="bmi-value" class="text-7xl font-extrabold text-accent block leading-none">--</span>
+                        </div>
+                        
+                        <p class="text-gray-400 text-lg uppercase font-semibold mb-4">Status:</p>
+                        <span id="bmi-status" class="inline-block text-2xl font-bold bg-white text-black py-2 px-6 rounded-full shadow-xl shadow-accent/50 uppercase">--</span>
+                    </div>
+
+                    <!-- Placeholder before calculation (English Only) -->
+                    <div id="placeholder-message" class="text-center p-8 bg-dark-bg border-l-4 border-gray-600 rounded-lg">
+                        <i data-lucide="target" class="w-10 h-10 text-gray-500 mx-auto mb-3"></i>
+                        <p class="text-gray-500 font-medium">Please enter your weight and height to generate your BMI and personalized fitness plan.</p>
+                        <p class="text-gray-500 font-medium">(Enter your weight and height to view the plan.)</p>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- 3. Personalized Suggestions and Plans (English Only) -->
+        <section id="action-plan" class="mt-12">
+            <h2 class="section-title text-3xl text-white">YOUR ACTION PLAN</h2>
+            <div class="suggestions-card">
+                <!-- Suggestions will be generated here by JavaScript -->
+                <div id="suggestions-output" class="space-y-6">
+                    <div class="text-center p-8 text-gray-500">
+                        <i data-lucide="activity" class="w-10 h-10 text-accent mx-auto mb-3"></i>
+                        <p class="text-lg font-bold">CALCULATE TO SEE YOUR PERSONALIZED PLANS.</p>
+                        <p class="text-sm">Workout and diet suggestions will appear here once your BMI is calculated.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Contact Section -->
+        <section id="contact-us" class="mt-12 py-12">
+            <h2 class="section-title text-3xl text-white">CONNECT WITH US</h2>
+            <div class="contact-card max-w-2xl mx-auto">
+                <p id="contact-message" class="text-center text-green-400 font-bold hidden mb-4">
+                    <i data-lucide="check-circle" class="w-5 h-5 inline mr-2 align-text-top"></i> Message Sent! We will get back to you shortly.
+                </p>
+                <form onsubmit="event.preventDefault(); submitContactForm();" class="space-y-6">
+                    <div>
+                        <input type="text" id="contact-name" placeholder="Your Name" required class="input-field">
+                    </div>
+                    <div>
+                        <input type="email" id="contact-email" placeholder="Your Email" required class="input-field">
+                    </div>
+                    <div>
+                        <textarea id="contact-message-body" placeholder="Your Message or Feedback" rows="4" required class="input-field"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        SEND MESSAGE <i data-lucide="send" class="w-4 h-4 inline ml-2 align-text-bottom"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-dark-bg text-gray-400 py-6 mt-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 FITNESS FORCE | Designed with <span class="text-accent">High-Intensity</span>.</p>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <!-- JavaScript Logic (English Only) -->
+    <script>
+        // --- Core BMI Calculation Logic ---
+        function calculateBMI() {
+            const weightInput = document.getElementById('weight');
+            const heightInput = document.getElementById('height');
+            const resultDiv = document.getElementById('bmi-result');
+            const placeholderDiv = document.getElementById('placeholder-message');
+            const bmiValueSpan = document.getElementById('bmi-value');
+            const bmiStatusSpan = document.getElementById('bmi-status');
+            const errorDiv = document.getElementById('error-message');
+            const suggestionsOutput = document.getElementById('suggestions-output');
+
+            // Reset UI elements
+            errorDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            suggestionsOutput.innerHTML = '';
+            placeholderDiv.classList.add('hidden'); 
+
+            const weight = parseFloat(weightInput.value);
+            const heightCm = parseFloat(heightInput.value);
+
+            // Input Validation
+            if (isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                errorDiv.textContent = "Please ensure Weight (KG) and Height (CM) are entered correctly and are positive values.";
+                errorDiv.classList.remove('hidden');
+                // Show the original placeholder if there's an error and no results yet
+                suggestionsOutput.innerHTML = `<div class="text-center p-8 text-gray-500">
+                    <i data-lucide="activity" class="w-10 h-10 text-accent mx-auto mb-3"></i>
+                    <p class="text-lg font-bold">CALCULATE TO SEE YOUR PERSONALIZED PLANS.</p>
+                    <p class="text-sm">Workout and diet suggestions will appear here once your BMI is calculated.</p>
+                </div>`;
+                placeholderDiv.classList.remove('hidden'); 
+                return;
+            }
+
+            // Convert height from cm to meters (1m = 100cm)
+            const heightM = heightCm / 100;
+            
+            // BMI Formula: weight (kg) / [height (m)]²
+            const bmi = weight / (heightM * heightM);
+            const roundedBmi = bmi.toFixed(2);
+            let status = '';
+            
+            // Determine BMI Status (WHO Classification)
+            if (bmi < 18.5) {
+                status = 'UNDERWEIGHT';
+            } else if (bmi >= 18.5 && bmi < 24.9) {
+                status = 'HEALTHY WEIGHT';
+            } else if (bmi >= 25 && bmi < 29.9) {
+                status = 'OVERWEIGHT';
+            } else {
+                status = 'OBESE';
+            }
+
+            // Display Results
+            bmiValueSpan.textContent = roundedBmi;
+            bmiStatusSpan.textContent = status;
+            resultDiv.classList.remove('hidden');
+
+            // Set dynamic status styling
+            let statusColor = '';
+            if (status.includes('UNDERWEIGHT')) statusColor = 'bg-yellow-500';
+            else if (status.includes('HEALTHY WEIGHT')) statusColor = 'bg-green-500';
+            else if (status.includes('OVERWEIGHT')) statusColor = 'bg-orange-500';
+            else if (status.includes('OBESE')) statusColor = 'bg-red-500';
+
+            bmiStatusSpan.className = `inline-block text-2xl font-bold ${statusColor} text-black py-2 px-6 rounded-full shadow-xl shadow-accent/50 uppercase`;
+
+            // Generate Personalized Suggestions
+            generateSuggestions(status, roundedBmi);
+        }
+
+        // --- Personalized Suggestions Logic (English Only) ---
+        function generateSuggestions(status, bmi) {
+            const suggestionsOutput = document.getElementById('suggestions-output');
+            suggestionsOutput.innerHTML = ''; // Clear previous content
+            
+            // Data for workout videos (YouTube links) and diet plans
+            const data = {
+                'UNDERWEIGHT': {
+                    advice: "ACCEPT THE CHALLENGE! Focus on safe muscle mass gain and strength training. Healthy calories are essential in your diet.", 
+                    videos: [
+                        { title: 'FULL BODY STRENGTH & MASS TRAINING', link: 'https://www.youtube.com/results?search_query=mass+building+workout+english', duration: '40 MIN' },
+                        { title: 'PROTEIN RICH MEAL PLANS', link: 'https://www.youtube.com/results?search_query=healthy+weight+gain+diet+plan+english', duration: 'DIET GUIDE' } 
+                    ],
+                    diet: `
+                        <p class="font-bold text-accent mb-3 uppercase text-lg">GOAL: BUILD & GROW</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li>High Calories and Protein: Chicken, Eggs, Pulses/Lentils, Whole Grain Bread.</li>
+                            <li>Healthy Fats: Ghee, Nuts, Avocado.</li>
+                            <li>Increase Meal Frequency: Eat 5 to 6 small meals a day.</li>
+                        </ul>
+                    `,
+                },
+                'HEALTHY WEIGHT': {
+                    advice: "CONSISTENCY IS KEY! Focus on endurance, strength, and flexibility to achieve your goals.", 
+                    videos: [
+                        { title: '45-MIN FULL BODY HIIT', link: 'https://www.youtube.com/results?search_query=functional+hiit+workout+english', duration: '45 MIN' },
+                        { title: 'YOGA & MOBILITY FLOW', link: 'https://www.youtube.com/results?search_query=yoga+and+mobility+english', duration: '20 MIN' }
+                    ],
+                    diet: `
+                        <p class="font-bold text-accent mb-3 uppercase text-lg">GOAL: MAINTAIN & OPTIMIZE</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li>Balanced Diet: Ensure all macro-nutrients are correctly proportioned.</li>
+                            <li>Water: Drink sufficient amounts throughout the day (3-4 liters).</li>
+                            <li>Clean Foods: Avoid processed foods.</li>
+                        </ul>
+                    `,
+                },
+                'OVERWEIGHT': {
+                    advice: "IT'S TIME FOR A CHANGE! Increase calorie burning and switch to a healthier diet. Start slowly with low-impact exercises.", 
+                    videos: [
+                        { title: '30-MIN LOW-IMPACT CARDIO', link: 'https://www.youtube.com/results?search_query=low+impact+cardio+weight+loss+english', duration: '30 MIN' },
+                        { title: 'BEGINNER WORKOUT GUIDE', link: 'https://www.youtube.com/results?search_query=beginner+home+workout+english', duration: 'TIPS' }
+                    ],
+                    diet: `
+                        <p class="font-bold text-accent mb-3 uppercase text-lg">GOAL: DEFICIT & BURN</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li>Calorie Reduction: Eat less than your requirement.</li>
+                            <li>Fiber-Rich Foods: Eat more vegetables, whole grains, and fruits.</li>
+                            <li>To Avoid: Sugary drinks, fried, and high-oil foods.</li>
+                        </ul>
+                    `,
+                },
+                'OBESE': {
+                    advice: "TAKE IMMEDIATE ACTION! Focus on gentle movements and sustainable dietary changes with medical advice.", 
+                    videos: [
+                        { title: 'GENTLE WALKING WORKOUT', link: 'https://www.youtube.com/results?search_query=gentle+walking+workout+english', duration: '25 MIN' },
+                        { title: 'CHAIR EXERCISES FOR MOBILITY', link: 'https://www.youtube.com/results?search_query=chair+exercises+for+mobility+english', duration: '20 MIN' }
+                    ],
+                    diet: `
+                        <p class="font-bold text-accent mb-3 uppercase text-lg">GOAL: SUSTAINABLE WEIGHT LOSS</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li>Medical Guidance: Work with a nutritionist.</li>
+                            <li>High Protein: Increase protein intake to prevent muscle loss.</li>
+                            <li>Water Intake: Ensure you drink enough water.</li>
+                            <li>Small, Frequent Meals: To control appetite and metabolism.</li>
+                        </ul>
+                    `,
+                }
+            };
+
+            const suggestionData = data[status]; 
+
+            // --- 1. Main Advice Block ---
+            const mainAdvice = `<div class="suggestion-advice p-4 rounded-lg bg-dark-bg border-l-4 border-accent text-white font-semibold text-center uppercase shadow-md mb-6">
+                ${suggestionData.advice}
+            </div>`;
+            suggestionsOutput.innerHTML += mainAdvice;
+
+            // --- 2. Workout Video Suggestions ---
+            let videoHTML = `
+                <h5 class="text-xl font-bold mt-8 mb-4 text-white uppercase border-b border-gray-700 pb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dumbbell text-accent mr-2"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.8 19.2c-1.3-1.3-1.3-3.1 0-4.4L15 11c-1.3-1.3-3.1-1.3-4.4 0L6.4 6.8c-1.3-1.3-3.1-1.3-4.4 0"/><path d="M6.8 6.8 2 2M14.8 10.8l4.4 4.4c1.3 1.3 1.3 3.1 0 4.4L19.2 18.8c-1.3 1.3-3.1 1.3-4.4 0L10.8 14.8z"/></svg>
+                    WORKOUT: START MOVING
+                </h5>
+                <div id="video-suggestions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            `;
+            
+            suggestionData.videos.forEach(video => {
+                videoHTML += `
+                    <a href="${video.link}" target="_blank" class="video-link-card block bg-[#222222] p-4 rounded-lg transition duration-300 hover:border-accent border-2 border-transparent shadow-lg">
+                        <p class="font-bold text-accent uppercase">${video.title}</p>
+                        <p class="text-sm text-gray-400">${video.duration} | <span class="font-semibold text-white">View on YouTube</span></p>
+                    </a>
+                `;
+            });
+            videoHTML += `</div>`;
+            suggestionsOutput.innerHTML += videoHTML;
+
+            // --- 3. Diet Plan Suggestions ---
+            let dietHTML = `
+                <h5 class="text-xl font-bold mt-8 mb-4 text-white uppercase border-b border-gray-700 pb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-apple text-accent mr-2"><path d="M12 19c-1.12-1.72-2.31-3.66-3.8-5.32-1.42-1.58-2.6-3.7-2.6-6.68 0-3.32 2.1-6 5.4-6 3.3 0 5.4 2.68 5.4 6 0 2.98-1.18 5.1-2.6 6.68-1.49 1.66-2.68 3.6-3.8 5.32z"/><path d="M12 21c-1.12-1.72-2.31-3.66-3.8-5.32-1.42-1.58-2.6-3.7-2.6-6.68 0-3.32 2.1-6 5.4-6 3.3 0 5.4 2.68 5.4 6 0 2.98-1.18 5.1-2.6 6.68-1.49 1.66-2.68 3.6-3.8 5.32z"/></svg>
+                    DIET PLAN: FUEL YOUR BODY
+                </h5>
+                <div id="diet-suggestions" class="diet-plan-card bg-[#0d0d0d] p-6 rounded-xl border border-gray-700">
+                    ${suggestionData.diet}
+                </div>
+            `;
+            suggestionsOutput.innerHTML += dietHTML;
+        }
+
+        // --- Contact Form Submission Logic (MOCK) ---
+        function submitContactForm() {
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const messageBody = document.getElementById('contact-message-body').value;
+            const contactMessage = document.getElementById('contact-message');
+            
+            // In a real application, you would send this data to a server here.
+            
+            // Clear the form fields
+            document.getElementById('contact-name').value = '';
+            document.getElementById('contact-email').value = '';
+            document.getElementById('contact-message-body').value = '';
+
+            // Show confirmation message
+            contactMessage.classList.remove('hidden');
+            
+            // Optionally hide the message after a few seconds
+            setTimeout(() => {
+                contactMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Function to replace native alert/confirm with a custom modal (best practice for web apps)
+        function alert(message) {
+            const existingModal = document.getElementById('custom-alert-modal');
+            if(existingModal) existingModal.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'custom-alert-modal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-card-bg p-8 rounded-xl shadow-2xl max-w-sm w-full transform transition-all duration-300 border-2 border-accent">
+                    <h3 class="text-2xl font-bold mb-4 text-accent uppercase">ERROR</h3>
+                    <p class="text-gray-200 mb-6">${message}</p>
+                    <button id="alert-ok-btn" class="w-full bg-accent text-white font-bold py-3 rounded-md hover:bg-[#E0005C] transition duration-300 uppercase">Dismiss</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            document.getElementById('alert-ok-btn').addEventListener('click', () => {
+                modal.remove();
+            });
+        }
+    </script>
+</body>
+</html>
